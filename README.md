@@ -81,4 +81,4 @@ Tired of arguing with LLMs trained on Java-style codebases, I wrote this playboo
 
 ## License
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)

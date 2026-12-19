@@ -10,7 +10,7 @@
   },
   "homepage": "https://github.com/spf13/go-skills",
   "repository": "https://github.com/spf13/go-skills",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": [
     "go",
     "wails",
