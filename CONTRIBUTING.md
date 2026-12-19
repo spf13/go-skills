@@ -183,3 +183,11 @@ lychee README.md CONTRIBUTING.md
 4. Copy `templates/skill/marketplace-entry.json` into `.claude-plugin/marketplace.json`, replacing the example's `name`, `source`, `category`, and `tags`. Keep the four keys.
 5. Add a row to the skills table in `README.md`.
 6. Run the checks above.
+
+## Developer Certificate of Origin (DCO)
+
+All contributions must include a [Developer Certificate of Origin (DCO) 1.1](https://developercertificate.org/) sign-off in each commit message (`git commit -s`), certifying that you have the right to submit the code under this project's license. There is no CLA.
+
+```bash
+git commit -s -m "Your commit message"
+```
