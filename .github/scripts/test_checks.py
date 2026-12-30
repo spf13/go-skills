@@ -195,6 +195,13 @@ class SkillCodeTest(CatalogTest):
     def test_behavior_change_has_no_subject(self) -> None:
         self.assertEqual(self.check("| 1.26 | `B.Loop` no longer inhibits inlining |\n")[0], 0)
 
+    def test_fences_and_claims_in_references_are_checked(self) -> None:
+        write(self.tmp / "alpha" / "references" / "deep.md", "| 1.22 | `slices` package |\n\n```go\nfunc (x {\n```\n")
+        code, out = run(check_skill_code.main)
+        self.assertEqual(code, 1)
+        self.assertIn("alpha/references/deep.md:1: `slices` is claimed for Go 1.22 but arrived in Go 1.21", out)
+        self.assertIn("alpha/references/deep.md:3: go fence does not parse", out)
+
     def test_claim_newer_than_toolchain_stops_clearly(self) -> None:
         code, out = self.check("| 1.99 | `slices` package |\n")
         self.assertEqual(code, 1)

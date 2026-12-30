@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the Go inside every SKILL.md against a real Go toolchain.
+"""Check the Go inside every skill (SKILL.md and references/*.md) against a real Go toolchain.
 
 Three checks, all offline once a toolchain is installed:
 
@@ -299,34 +299,35 @@ def main() -> int:
     counts = {"fences": 0, "symbols": 0, "claims": 0}
 
     for name, directory in declared_skills().items():
-        text = (directory / "SKILL.md").read_text(encoding="utf-8")
-        where = f"{name}/SKILL.md"
-        foreign = foreign_names(manifest, text)
-        for line, source in fences(text):
-            counts["fences"] += 1
-            if (error := parse_error(root / "bin" / "gofmt", source)) is not None:
-                errors.append(f"{where}:{line}: go fence does not parse: {error}")
-            errors += [f"{where}:{line}: go fence uses `{s}`, which is not in the standard library" for s in unknown_selectors(manifest, source, foreign)]
+        for path in [directory / "SKILL.md", *sorted(directory.glob("references/*.md"))]:
+            text = path.read_text(encoding="utf-8")
+            where = path.relative_to(ROOT).as_posix()
+            foreign = foreign_names(manifest, text)
+            for line, source in fences(text):
+                counts["fences"] += 1
+                if (error := parse_error(root / "bin" / "gofmt", source)) is not None:
+                    errors.append(f"{where}:{line}: go fence does not parse: {error}")
+                errors += [f"{where}:{line}: go fence uses `{s}`, which is not in the standard library" for s in unknown_selectors(manifest, source, foreign)]
 
-        lines = prose(text)
-        for line, content in lines:
-            tokens = TICK_RE.findall(content)
-            context = [t for t in tokens if t in manifest]
-            for token in tokens:
-                if token.split(".", 1)[0] in foreign:
-                    continue
-                versions = resolve(manifest, token, context)
-                if versions == []:
-                    errors.append(f"{where}:{line}: `{token}` is not in the standard library")
-                elif versions:
-                    counts["symbols"] += 1
+            lines = prose(text)
+            for line, content in lines:
+                tokens = TICK_RE.findall(content)
+                context = [t for t in tokens if t in manifest]
+                for token in tokens:
+                    if token.split(".", 1)[0] in foreign:
+                        continue
+                    versions = resolve(manifest, token, context)
+                    if versions == []:
+                        errors.append(f"{where}:{line}: `{token}` is not in the standard library")
+                    elif versions:
+                        counts["symbols"] += 1
 
-        for line, minor, tokens, claim in claims(lines):
-            if minor > current:
-                raise SystemExit(f"error: {where}:{line} claims Go 1.{minor}, newer than {version}; use the latest stable Go")
-            checked, problems = check_claim(manifest, minor, tokens, claim)
-            counts["claims"] += checked
-            errors += [f"{where}:{line}: {p}" for p in problems]
+            for line, minor, tokens, claim in claims(lines):
+                if minor > current:
+                    raise SystemExit(f"error: {where}:{line} claims Go 1.{minor}, newer than {version}; use the latest stable Go")
+                checked, problems = check_claim(manifest, minor, tokens, claim)
+                counts["claims"] += checked
+                errors += [f"{where}:{line}: {p}" for p in problems]
 
     if errors:
         print(f"skill code check failed ({len(errors)} problem(s)):", file=sys.stderr)
